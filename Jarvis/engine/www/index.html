@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>J.A.R.V.I.S AI Assistant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Bootstrap -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+
+<!-- Lottie -->
+<script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+
+<style>
+body{
+    margin:0;
+    background:#000;
+    color:#0ff;
+    font-family:'Orbitron',sans-serif;
+    overflow:hidden;
+}
+.siri-message{
+    text-shadow:0 0 10px cyan;
+}
+.input-field{
+    width:60%;
+    background:transparent;
+    border:1px solid cyan;
+    color:white;
+    padding:10px;
+    border-radius:8px;
+}
+.glow-on-hover{
+    margin-left:8px;
+    border:none;
+    padding:10px 15px;
+    background:#000;
+    color:cyan;
+    border-radius:50%;
+    box-shadow:0 0 10px cyan;
+}
+.glow-on-hover:hover{
+    background:cyan;
+    color:black;
+}
+#JarvisHood{
+    width:200px;
+    height:200px;
+    border-radius:50%;
+    border:3px solid cyan;
+    animation:spin 6s linear infinite;
+}
+@keyframes spin{
+    from{transform:rotate(0deg)}
+    to{transform:rotate(360deg)}
+}
+.chat-canvas{
+    background:#050505;
+}
+.glass-effect{
+    background:rgba(0,0,0,0.85);
+    color:white;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container-fluid">
+
+<!-- START SCREEN -->
+<section id="Start">
+<div class="d-flex justify-content-center align-items-center" style="height:100vh;">
+<div class="text-center">
+<lottie-player src="https://assets1.lottiefiles.com/packages/lf20_lk80fpsm.json"
+background="transparent" speed="1" style="width:250px;height:250px;" loop autoplay>
+</lottie-player>
+<h1 class="siri-message mt-3" id="WishMessage">Initializing J.A.R.V.I.S...</h1>
+</div>
+</div>
+</section>
+
+<!-- MAIN JARVIS -->
+<section id="Oval" hidden>
+<div class="d-flex justify-content-center align-items-center" style="height:100vh;flex-direction:column;">
+
+<div id="JarvisHood"></div>
+
+<h5 class="mt-4 siri-message">Ask me anything</h5>
+
+<div class="d-flex mt-3">
+<input type="text" id="chatbox" class="input-field" placeholder="Type here...">
+<button class="glow-on-hover" id="SendBtn"><i class="bi bi-send"></i></button>
+<button class="glow-on-hover" id="MicBtn"><i class="bi bi-mic"></i></button>
+</div>
+
+</div>
+</section>
+
+</div>
+
+<!-- JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+const start = document.getElementById("Start");
+const oval = document.getElementById("Oval");
+const wish = document.getElementById("WishMessage");
+
+setTimeout(()=>{
+    wish.innerText="Hello, I am J.A.R.V.I.S";
+},2000);
+
+setTimeout(()=>{
+    start.hidden=true;
+    oval.hidden=false;
+    speak("Hello, I am Jarvis. How can I help you?");
+},4000);
+
+// TEXT TO SPEECH
+function speak(text){
+    let msg = new SpeechSynthesisUtterance(text);
+    msg.rate=1;
+    msg.pitch=1;
+    msg.volume=1;
+    window.speechSynthesis.speak(msg);
+}
+
+// SEND BUTTON
+document.getElementById("SendBtn").onclick=()=>{
+    let text=document.getElementById("chatbox").value;
+    if(text.trim()==="")return;
+    processCommand(text.toLowerCase());
+    document.getElementById("chatbox").value="";
+};
+
+// MIC BUTTON
+document.getElementById("MicBtn").onclick=()=>{
+    let recognition=new (window.SpeechRecognition||window.webkitSpeechRecognition)();
+    recognition.lang="en-IN";
+    recognition.start();
+    recognition.onresult=(e)=>{
+        let voice=e.results[0][0].transcript;
+        processCommand(voice.toLowerCase());
+    };
+};
+
+// COMMAND PROCESSING
+function processCommand(cmd){
+    if(cmd.includes("time")){
+        let t=new Date().toLocaleTimeString();
+        speak("Current time is "+t);
+    }
+    else if(cmd.includes("date")){
+        let d=new Date().toDateString();
+        speak("Today is "+d);
+    }
+    else if(cmd.includes("google")){
+        window.open("https://www.google.com","_blank");
+        speak("Opening Google");
+    }
+    else if(cmd.includes("youtube")){
+        window.open("https://www.youtube.com","_blank");
+        speak("Opening YouTube");
+    }
+    else{
+        speak("Sorry, I did not understand that.");
+    }
+}
+</script>
+
+</body>
+</html>
